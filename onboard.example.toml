@@ -1,0 +1,52 @@
+# Stark Onboard configuration. Copy to onboard.toml and fill in.
+# Secrets never go in this file: the Microsoft client secret is read from an environment
+# variable, and the Google key from its own file (keep both readable only by you).
+
+organisation = "Example AS"
+domain = "example.com"
+
+# ── Microsoft 365 / Entra ID ──────────────────────────────────────────────────
+# Entra admin center → App registrations → New registration.
+# API permissions (Application): User.ReadWrite.All, Group.ReadWrite.All, Organization.Read.All
+# → Grant admin consent. Certificates & secrets → New client secret.
+[microsoft]
+enabled = true
+tenant_id = "00000000-0000-0000-0000-000000000000"
+client_id = "00000000-0000-0000-0000-000000000000"
+client_secret_env = "ONBOARD_MS_SECRET"   # export ONBOARD_MS_SECRET='...'
+usage_location = "NO"                     # country code, needed for licences
+
+# ── Google Workspace ──────────────────────────────────────────────────────────
+# Google Cloud console → service account → create a JSON key.
+# Admin console → Security → API controls → Domain-wide delegation → add the service
+# account's client ID with the scopes:
+#   https://www.googleapis.com/auth/admin.directory.user,https://www.googleapis.com/auth/admin.directory.group
+[google]
+enabled = true
+service_account_file = "/path/to/service-account.json"
+admin_email = "admin@example.com"         # a Workspace admin the tool acts as
+
+# ── Mac (the Mac this runs on; needs sudo) ────────────────────────────────────
+[mac]
+enabled = true
+
+# ── Roles: what each kind of person gets ─────────────────────────────────────
+[roles.staff]
+microsoft_licenses = ["SPB"]              # licence names (skuPartNumber) or SKU ids
+microsoft_groups = ["staff@example.com"]  # group email addresses or object ids
+google_org_unit = "/Staff"
+google_groups = ["staff@example.com"]
+mac_admin = false
+
+[roles.it]
+microsoft_licenses = ["SPB"]
+microsoft_groups = ["staff@example.com", "it@example.com"]
+google_org_unit = "/IT"
+google_groups = ["staff@example.com", "it@example.com"]
+mac_admin = true
+
+# ── Leavers ──────────────────────────────────────────────────────────────────
+[leavers]
+microsoft_remove_licenses = true          # free the licence for someone else
+google_org_unit = "/Leavers"              # optional: move suspended accounts here
+mac_action = "disable"                    # disable | delete-keep-home | delete

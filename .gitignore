@@ -1,0 +1,5 @@
+/target
+.DS_Store
+# your own config and keys stay out of git
+onboard.toml
+*.json
